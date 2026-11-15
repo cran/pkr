@@ -1,5 +1,19 @@
 \name{NEWS}
 \title{News for Package \pkg{pkr}}
+\section{Version 0.1.8 (2026-11-15)}{
+  \itemize{
+    \item{Requires \pkg{NonCompart} (>= 0.8.5). \pkg{pkr} delegates its computations to that package, so the corrections of \pkg{NonCompart} 0.8.5 apply to \code{sNCA}, \code{tblNCA}, \code{txtNCA}, \code{pdfNCA}, \code{rtfNCA}, \code{AUC} and \code{IntAUC} here as well. With \code{SS=TRUE}: the MRT to infinity is (AUMC from 0 to tau + tau * (AUCinf - AUCTAU)) / AUCTAU and Vss is that MRT times CL, where the MRT and \code{VSSP} were \code{NA} and \code{VSSO} was the MRT to the last sample times CL; \code{CMAX} and \code{TMAX} are taken from the samples within the dosing interval; and without a sample at dosing time the lowest concentration of the dosing interval is inserted there instead of 0. With \code{down="Log"}: a segment that comes down to a zero concentration is taken by the linear rule, where it used to add nothing to \code{AUCLST}, \code{AUCALL} and \code{AUMCLST}. An interval AUC that starts after the last positive concentration is calculated instead of being \code{NA}. Results for single-dose profiles without a zero concentration are unchanged.}
+    \item{The help pages of \code{sNCA}, \code{tblNCA}, \code{txtNCA}, \code{pdfNCA} and \code{rtfNCA} describe the steady-state MRT, Vss, Cmax and Tmax accordingly. \file{tests/Test-SS.R} checks that the steady-state MRT and Vss reach the result of \code{sNCA}, against closed-form values.}
+  }
+}
+\section{Version 0.1.7 (2026-09-26)}{
+  \itemize{
+    \item{Steady state is analysed over the dosing interval. \code{sNCA}, \code{tblNCA}, \code{txtNCA}, \code{pdfNCA} and \code{rtfNCA} gain \code{SS}, \code{tau} (the dosing interval) and \code{unitTau} (its unit, default \code{"h"}), passed through to \pkg{NonCompart} (>= 0.8.4). With \code{SS=TRUE} the engine adds \code{AUCTAU} (AUC over one dosing interval) and \code{CAVG} (average concentration, \code{AUCTAU/tau}) and derives CL and Vz from \code{AUCTAU} instead of AUCinf. \code{tau} is required when \code{SS=TRUE}; \code{pdfNCA} and \code{rtfNCA} check it before opening the output file.}
+    \item{The fixed parameter vector returned by \code{sNCA} with \code{returnNA=TRUE} has 50 positions instead of 48: \code{AUCTAU} and \code{CAVG} are appended at the end, so the first 48 positions are unchanged. \code{conv.pp} coerces the two new columns to numeric, and the internal \code{RptCfg} table carries their CDISC synonyms (50 rows).}
+    \item{The text report of \code{txtNCA} (and so of \code{pdfNCA} and \code{rtfNCA}) states the dosing interval that CL and Vz were derived over when \code{SS=TRUE}.}
+    \item{Requires \pkg{NonCompart} (>= 0.8.4). Added regression test \file{tests/Test-SS.R}.}
+  }
+}
 \section{Version 0.1.6 (2026-07-30)}{
   \itemize{
     \item{\code{plotPK} no longer loses series when a study has more than 18 subjects or treatments. The colour vector had a fixed length of 18, and indexing past its end gave \code{NA}, which draws nothing at all, so every subject after the 18th was silently missing from the pooled profiles. Colours are now generated for any number of series, and plotting symbols vary as well.}

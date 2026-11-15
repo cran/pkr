@@ -11,11 +11,11 @@ If the difference is less then 1e-4, it chooses longer slope.
   \item{x}{vector values of x-axis, usually time}
   \item{y}{vector values of y-axis, usually concentration}
   \item{adm}{one of \code{"Bolus"} or \code{"Infusion"} or \code{"Extravascular"} to indicate drug administration mode}
-  \item{TOL}{tolerance. See Phoneix WinNonlin 6.4 User's Guide p33 for the detail.}
+  \item{TOL}{tolerance. Adjusted R-squared values that differ by less than this are considered equal, and the fit with more points is then chosen.}
 }
 \details{
 Choosing the best terminal slope (y in log scale) in pharmacokinetic analysis is somewhat challenging, and it could vary by analysis performer.
-Pheonix WinNonlin chooses a slope with highest adjusted R-squared and the longest one. Difference of adjusted R-Squared less than TOL considered to be 0.  
+The slope with the highest adjusted R-squared is chosen, and among those the longest one. Difference of adjusted R-Squared less than TOL considered to be 0.  
 This function uses ordinary least square method (OLS).
 }
 \value{

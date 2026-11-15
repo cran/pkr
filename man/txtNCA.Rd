@@ -3,8 +3,9 @@
 \title{Text output of NCA for one subject}
 \description{This is the text form output.}
 \usage{
-txtNCA(x, y, dose = 0, adm = "Extravascular", dur = 0, doseUnit = "mg", timeUnit = "h", 
-       concUnit = "ug/L", iAUC = "", down="Linear", MW = 0, returnNA = FALSE)
+txtNCA(x, y, dose = 0, adm = "Extravascular", dur = 0, doseUnit = "mg", timeUnit = "h",
+       concUnit = "ug/L", iAUC = "", down="Linear", MW = 0, returnNA = FALSE,
+       SS = FALSE, tau = NA, unitTau = "h")
 }
 \arguments{
   \item{x}{usually time}
@@ -19,6 +20,9 @@ txtNCA(x, y, dose = 0, adm = "Extravascular", dur = 0, doseUnit = "mg", timeUnit
   \item{down}{either of \code{"Linear"} or \code{"Log"} to indicate the way to calculate AUC and AUMC}
   \item{MW}{molecular weight of the drug}
   \item{returnNA}{if \code{returnNA} is \code{TRUE}, it returns NA values also.}
+  \item{SS}{if steady-state, this should be TRUE and \code{tau} must be given. AUCTAU (AUC over one dosing interval, 0 to tau) is then used instead of AUCIFO for the calculation of Vz (VZFO, VZO) and CL (CLFO, CLO), CMAX and TMAX are taken from the samples within the dosing interval, the MRT to infinity is (AUMC from 0 to tau + tau * (AUCinf - AUCTAU)) / AUCTAU, Vdss (VSSO, VSSP) is that MRT times CLO, and AUCTAU and CAVG are reported. The report states the dosing interval it used.}
+  \item{tau}{dosing interval, a positive scalar in the unit of \code{unitTau}. Required when \code{SS = TRUE}; ignored, with a warning, otherwise.}
+  \item{unitTau}{unit of \code{tau}: \code{"h"} (default), \code{"min"}, \code{"s"}, \code{"d"}, \code{"wk"} or their common spellings. \code{tau} is converted into \code{timeUnit} before use.}
 }
 \value{
   \item{CMAX}{maximum concentration, Cmax}
@@ -67,7 +71,9 @@ txtNCA(x, y, dose = 0, adm = "Extravascular", dur = 0, doseUnit = "mg", timeUnit
   \item{CLFO}{CLO for extravascular administration, CLO/F, F is bioavailability}
   \item{CLFP}{CLP for extravascular administration, CLP/F, F is bioavailability}
   \item{VSSO}{volume of distribution at steady state using CLST, for intravascular administration only}
-  \item{VSSP}{volume of distribution at stead state using CLSTP, for intravascular administration only}
+  \item{VSSP}{volume of distribution at steady state using CLSTP, for intravascular administration only}
+  \item{AUCTAU}{AUC over one dosing interval, from 0 to \code{tau}; with \code{SS = TRUE} only}
+  \item{CAVG}{average concentration over the dosing interval at steady state, AUCTAU / tau; with \code{SS = TRUE} only}
 }
 \author{Kyun-Seop Bae <k@acr.kr>}
 \seealso{

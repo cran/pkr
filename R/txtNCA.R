@@ -1,4 +1,4 @@
-txtNCA = function(x, y, dose=0, adm="Extravascular", dur=0, doseUnit="mg", timeUnit="h", concUnit="ug/L", iAUC="", down="Linear", MW=0, returnNA=FALSE)
+txtNCA = function(x, y, dose=0, adm="Extravascular", dur=0, doseUnit="mg", timeUnit="h", concUnit="ug/L", iAUC="", down="Linear", MW=0, returnNA=FALSE, SS=FALSE, tau=NA, unitTau="h")
 {
   if (!(is.numeric(x) & is.numeric(y) & is.numeric(dose) & is.numeric(dur) & is.character(adm) & is.character(down))) stop("Check input types!")
 
@@ -48,9 +48,9 @@ txtNCA = function(x, y, dose=0, adm="Extravascular", dur=0, doseUnit="mg", timeU
   }
 
   tabAUC = AUC(x3, y3, down=down)
-  
-  Res = sNCA(x=x, y=y, dose=dose, adm=adm, dur=dur, doseUnit=doseUnit, timeUnit=timeUnit, concUnit=concUnit, iAUC=iAUC, down=down, MW=MW, returnNA=returnNA)
-  
+
+  Res = sNCA(x=x, y=y, dose=dose, adm=adm, dur=dur, doseUnit=doseUnit, timeUnit=timeUnit, concUnit=concUnit, iAUC=iAUC, down=down, MW=MW, returnNA=returnNA, SS=SS, tau=tau, unitTau=unitTau)
+
 # Begin Making Summary Table
   if (!is.na(Res["LAMZ"])) {
     iL = which(x3==Res["LAMZLL"])
@@ -86,6 +86,11 @@ txtNCA = function(x, y, dose=0, adm="Extravascular", dur=0, doseUnit="mg", timeU
   Result[cLineNo] = paste("Dose at time 0:", paste(dose, doseUnit)) ; cLineNo = cLineNo + 1
   if (adm == "INFUSION") {
     Result[cLineNo] = paste("Length of Infusion:", dur) ; cLineNo = cLineNo + 1
+  }
+  # The dosing interval decides AUCTAU, CAVG, CL and Vz at steady state, so a report that
+  # prints those values has to say which tau they were computed over.
+  if (isTRUE(SS)) {
+    Result[cLineNo] = paste0("Steady State: Yes (dosing interval tau = ", tau, " ", unitTau, "; CL and Vz from AUCTAU)") ; cLineNo = cLineNo + 1
   }
   if (down == "Linear") {
     Result[cLineNo] = "AUC Calculation Method: Linear-up Linear-down" ; cLineNo = cLineNo + 1
@@ -140,5 +145,4 @@ txtNCA = function(x, y, dose=0, adm="Extravascular", dur=0, doseUnit="mg", timeU
   }
 
   return(Result)
-}  
-
+}

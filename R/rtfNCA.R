@@ -1,6 +1,9 @@
-rtfNCA = function(fileName="Temp-NCA.rtf", concData, colSubj="Subject", colTime="Time", colConc="conc", dose=0, adm="Extravascular", dur=0, doseUnit="mg", timeUnit="h", concUnit="ug/L", down="Linear", MW=0)
+rtfNCA = function(fileName="Temp-NCA.rtf", concData, colSubj="Subject", colTime="Time", colConc="conc", dose=0, adm="Extravascular", dur=0, doseUnit="mg", timeUnit="h", concUnit="ug/L", down="Linear", MW=0, SS=FALSE, tau=NA, unitTau="h")
 {
   if (!requireNamespace("rtf", quietly=TRUE)) stop("Package 'rtf' is needed for rtfNCA(). Please install it with install.packages('rtf').")
+# Steady state needs the dosing interval (NonCompart >= 0.8.4). Checked before the
+# RTF file is opened so that a missing tau does not leave an empty file behind.
+  if (isTRUE(SS) && (!is.numeric(tau) || length(tau) != 1 || is.na(tau) || !(tau > 0))) stop("SS=TRUE requires tau, the dosing interval, as a single positive number!")
 
   nDev0 = length(dev.list())
   rtf = rtf::RTF(fileName)
@@ -30,8 +33,8 @@ rtfNCA = function(fileName="Temp-NCA.rtf", concData, colSubj="Subject", colTime=
     cID = IDs[i]
     x = concData[concData[,colSubj]==cID, colTime]
     y = concData[concData[,colSubj]==cID, colConc]
-    tabRes = sNCA(x, y, dose=dose, adm=adm, dur=dur, doseUnit=doseUnit, timeUnit=timeUnit, concUnit=concUnit, down=down, MW=MW)
-    tRes = txtNCA(x, y, dose=dose, adm=adm, dur=dur, doseUnit=doseUnit, timeUnit=timeUnit, concUnit=concUnit, down=down, MW=MW, returnNA=FALSE)
+    tabRes = sNCA(x, y, dose=dose, adm=adm, dur=dur, doseUnit=doseUnit, timeUnit=timeUnit, concUnit=concUnit, down=down, MW=MW, SS=SS, tau=tau, unitTau=unitTau)
+    tRes = txtNCA(x, y, dose=dose, adm=adm, dur=dur, doseUnit=doseUnit, timeUnit=timeUnit, concUnit=concUnit, down=down, MW=MW, returnNA=FALSE, SS=SS, tau=tau, unitTau=unitTau)
     Res = c(Res, tRes)
 
     rtf::addPageBreak(rtf)

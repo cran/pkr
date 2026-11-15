@@ -3,9 +3,10 @@
 \title{Table output NCA}
 \description{do multiple NCA and returns a result table.}
 \usage{
-tblNCA(concData, key = "Subject", colTime = "Time", colConc = "conc", dose = 0, 
-       adm = "Extravascular", dur = 0, doseUnit = "mg", timeUnit = "h", 
-       concUnit = "ug/L", down = "Linear", MW = 0, returnNA = FALSE)
+tblNCA(concData, key = "Subject", colTime = "Time", colConc = "conc", dose = 0,
+       adm = "Extravascular", dur = 0, doseUnit = "mg", timeUnit = "h",
+       concUnit = "ug/L", down = "Linear", MW = 0, returnNA = FALSE,
+       SS = FALSE, tau = NA, unitTau = "h")
 }
 \arguments{
   \item{concData}{concentration data table}
@@ -21,6 +22,9 @@ tblNCA(concData, key = "Subject", colTime = "Time", colConc = "conc", dose = 0,
   \item{down}{method to calculate AUC, \code{"Linear"} or \code{"Log"}}
   \item{MW}{molecular weight of drug}
   \item{returnNA}{if \code{returnNA} is \code{TRUE}, it returns NA values also.}
+  \item{SS}{if steady-state, this should be TRUE and \code{tau} must be given. AUCTAU (AUC over one dosing interval, 0 to tau) is then used instead of AUCIFO for the calculation of Vz (VZFO, VZO) and CL (CLFO, CLO), CMAX and TMAX are taken from the samples within the dosing interval, the MRT to infinity is (AUMC from 0 to tau + tau * (AUCinf - AUCTAU)) / AUCTAU, Vdss (VSSO, VSSP) is that MRT times CLO, and the columns AUCTAU and CAVG are added. Passed through to \code{\link[NonCompart]{tblNCA}}.}
+  \item{tau}{dosing interval in the unit of \code{unitTau}, a positive scalar or one value per NCA (subject). Required when \code{SS = TRUE}; ignored, with a warning, otherwise.}
+  \item{unitTau}{unit of \code{tau}: \code{"h"} (default), \code{"min"}, \code{"s"}, \code{"d"}, \code{"wk"} or their common spellings. \code{tau} is converted into \code{timeUnit} before use.}
 }
 \value{Basically same with \code{\link{sNCA}}}
 \author{Kyun-Seop Bae <k@acr.kr>}

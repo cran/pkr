@@ -12,7 +12,8 @@ conv.pp = function(nca)
                   "AUCIFOD", "AUCPEO", "AUCIFP", "AUCIFPD", "AUCPEP", "AUCPBEO", "AUCPBEP", "AUMCLST", "AUMCIFO",
                   "AUMCPEO", "AUMCIFP", "AUMCPEP",
                   "C0", "MRTIVLST", "MRTIVIFO", "MRTIVIFP", "MRTEVLST", "MRTEVIFO", "MRTEVIFP",
-                  "VZFO", "VZFP", "CLFO", "CLFP", "VZO", "VZP", "CLO", "CLP", "VSSO", "VSSP")
+                  "VZFO", "VZFP", "CLFO", "CLFP", "VZO", "VZP", "CLO", "CLP", "VSSO", "VSSP",
+                  "AUCTAU", "CAVG")
 
   if (is.null(dim(nca))) stop("nca should be a matrix or a data.frame!")
   colNames = colnames(nca)

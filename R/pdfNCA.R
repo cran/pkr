@@ -1,5 +1,8 @@
-pdfNCA = function(fileName="Temp-NCA.pdf", concData, colSubj="Subject", colTime="Time", colConc="conc", dose=0, adm="Extravascular", dur=0, doseUnit="mg", timeUnit="h", concUnit="ug/L", down="Linear", MW=0) 
+pdfNCA = function(fileName="Temp-NCA.pdf", concData, colSubj="Subject", colTime="Time", colConc="conc", dose=0, adm="Extravascular", dur=0, doseUnit="mg", timeUnit="h", concUnit="ug/L", down="Linear", MW=0, SS=FALSE, tau=NA, unitTau="h")
 {
+# Steady state needs the dosing interval (NonCompart >= 0.8.4). Checked before the
+# PDF is opened so that a missing tau does not leave an empty file behind.
+  if (isTRUE(SS) && (!is.numeric(tau) || length(tau) != 1 || is.na(tau) || !(tau > 0))) stop("SS=TRUE requires tau, the dosing interval, as a single positive number!")
 # par(no.readonly=TRUE) opens the default device when none is current, which used
 # to leave a stray Rplots.pdf behind. Only the PDF opened here is touched, and it
 # is closed again below, so nothing of the caller's needs saving or restoring.
@@ -31,8 +34,8 @@ pdfNCA = function(fileName="Temp-NCA.pdf", concData, colSubj="Subject", colTime=
     cID = IDs[i]
     x = concData[concData[,colSubj]==cID, colTime]
     y = concData[concData[,colSubj]==cID, colConc]
-    tabRes = sNCA(x, y, dose=dose, adm=adm, dur=dur, doseUnit=doseUnit, timeUnit=timeUnit, concUnit=concUnit, down=down, MW=MW)
-    tRes = txtNCA(x, y, dose=dose, adm=adm, dur=dur, doseUnit=doseUnit, timeUnit=timeUnit, concUnit=concUnit, down=down, MW=MW, returnNA=FALSE)
+    tabRes = sNCA(x, y, dose=dose, adm=adm, dur=dur, doseUnit=doseUnit, timeUnit=timeUnit, concUnit=concUnit, down=down, MW=MW, SS=SS, tau=tau, unitTau=unitTau)
+    tRes = txtNCA(x, y, dose=dose, adm=adm, dur=dur, doseUnit=doseUnit, timeUnit=timeUnit, concUnit=concUnit, down=down, MW=MW, returnNA=FALSE, SS=SS, tau=tau, unitTau=unitTau)
     Res = c(Res, tRes)
 
     AddPage(Header1=paste("Subject ID =", cID))

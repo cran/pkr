@@ -5,7 +5,7 @@
 \usage{
 sNCA(x, y, dose = 0, adm = "Extravascular", dur = 0, doseUnit = "mg", timeUnit = "h",
      concUnit = "ug/L", iAUC = "", down = "Linear", MW = 0, returnNA = TRUE,
-     UsePoints = NULL)
+     UsePoints = NULL, SS = FALSE, tau = NA, unitTau = "h")
 }
 \arguments{
   \item{x}{usually time}
@@ -21,9 +21,12 @@ sNCA(x, y, dose = 0, adm = "Extravascular", dur = 0, doseUnit = "mg", timeUnit =
   \item{MW}{molecular weight of the drug}
   \item{returnNA}{if \code{returnNA} is \code{TRUE}, it returns NA values also.}
   \item{UsePoints}{indices into \code{x} and \code{y}, counted after non-finite points are dropped, to be used for the terminal slope in place of the automatic search. \code{NULL} leaves the automatic selection in place. \code{y} at those indices must be positive.}
+  \item{SS}{if steady-state, this should be TRUE and \code{tau} must be given. AUCTAU (AUC over one dosing interval, 0 to tau) is then used instead of AUCIFO for the calculation of Vz (VZFO, VZO) and CL (CLFO, CLO), CMAX and TMAX are taken from the samples within the dosing interval, the MRT to infinity is (AUMC from 0 to tau + tau * (AUCinf - AUCTAU)) / AUCTAU, Vdss (VSSO, VSSP) is that MRT times CLO, and AUCTAU and CAVG are returned. The Pred-based twins of Vz and CL (VZFP, CLFP, VZP, CLP) are NA at steady state. Passed through to \code{\link[NonCompart]{sNCA}}.}
+  \item{tau}{dosing interval, a positive scalar in the unit of \code{unitTau}. Required when \code{SS = TRUE}; ignored, with a warning, otherwise.}
+  \item{unitTau}{unit of \code{tau}: \code{"h"} (default), \code{"min"}, \code{"s"}, \code{"d"}, \code{"wk"} or their common spellings. \code{tau} is converted into \code{timeUnit} before use.}
 }
 \details{
-  This will replace \code{IndiNCA}.
+  This will replace \code{IndiNCA}. With \code{returnNA = TRUE} the result is the fixed 50-parameter vector; \code{AUCTAU} and \code{CAVG} occupy the last two positions, so the first 48 positions are those of earlier versions.
 }
 \value{
   \item{CMAX}{maximum concentration, Cmax}
@@ -73,6 +76,8 @@ sNCA(x, y, dose = 0, adm = "Extravascular", dur = 0, doseUnit = "mg", timeUnit =
   \item{CLFP}{CLP for extravascular administration, CLP/F, F is bioavailability}
   \item{VSSO}{volume of distribution at steady state using CLST, for intravascular administration only}
   \item{VSSP}{volume of distribution at steady state using CLSTP, for intravascular administration only}
+  \item{AUCTAU}{AUC over one dosing interval, from 0 to \code{tau}; with \code{SS = TRUE} only}
+  \item{CAVG}{average concentration over the dosing interval at steady state, AUCTAU / tau; with \code{SS = TRUE} only}
 }
 \references{
 Gabrielsson J, Weiner D. Pharmacokinetic and Pharmacodynamic Data Analysis - Concepts and Applications. 5th ed. 2016.
